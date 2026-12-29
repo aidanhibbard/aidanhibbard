@@ -6,7 +6,7 @@ Nuxt auto-imports Vue components from `app/components/` (see [Nuxt components](h
 
 ### Path-based names (default)
 
-With Nuxt’s default `pathPrefix: true`, the registered tag is built from **every folder segment plus the filename** (PascalCase), with duplicate segments removed. Namespace with folders; keep the **filename** as a clear, specific PascalCase name.
+With Nuxt's default `pathPrefix: true`, the registered tag is built from **every folder segment plus the filename** (PascalCase), with duplicate segments removed. Namespace with folders; keep the **filename** as a clear, specific PascalCase name.
 
 ```text
 app/components/navigation/header/AppHeader.vue  →  <NavigationHeaderAppHeader />

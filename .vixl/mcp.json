@@ -1,0 +1,23 @@
+{
+  "servers": {
+    "nuxt": {
+      "auth": "none",
+      "enabled": true,
+      "type": "http",
+      "url": "https://nuxt.com/mcp"
+    },
+    "nuxt-seo": {
+      "auth": "none",
+      "type": "http",
+      "url": "https://mcp.nuxtseo.com/mcp"
+    },
+    "shadcn-vue": {
+      "args": [
+        "shadcn-vue@latest",
+        "mcp"
+      ],
+      "command": "npx",
+      "enabled": true
+    }
+  }
+}
