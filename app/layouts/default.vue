@@ -1,0 +1,16 @@
+<template>
+  <SidebarProvider
+    :default-open="false"
+    class="antialiased"
+  >
+    <div class="flex min-h-svh w-full flex-col">
+      <main
+        id="main-content"
+        class="flex-1 outline-none"
+        tabindex="-1"
+      >
+        <slot />
+      </main>
+    </div>
+  </SidebarProvider>
+</template>

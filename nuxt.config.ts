@@ -42,7 +42,10 @@ export default defineNuxtConfig({
         quotes: 'single',
       },
     },
-    checker: true,
+    checker: {
+      // Resolves: ERROR  [vite:eslint2] Failed to initialize ESLint. Have you installed and configured correctly?
+      eslintPath: 'eslint',
+    },
   },
   shadcn: {
     prefix: '',
