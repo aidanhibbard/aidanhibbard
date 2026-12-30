@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineNuxtConfig({
   modules: [
     '@nuxt/content',
+    '@nuxt/image',
     'shadcn-nuxt',
     '@nuxtjs/color-mode',
     '@nuxt/eslint',

@@ -13,9 +13,11 @@
     "ci": "npm run lint && npm run typecheck"
   },
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.96.0",
     "@nuxt/content": "^3.16.1",
     "@nuxt/eslint": "^1.17.0",
+    "@nuxt/image": "^2.2.1",
     "@nuxtjs/color-mode": "^4.2.0",
     "@nuxtjs/seo": "^6.2.1",
     "@tabler/icons-vue": "^3.64.0",
