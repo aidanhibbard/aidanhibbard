@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ArrowLeft } from '@lucide/vue'
+import { ArrowLeft, Download } from '@lucide/vue'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
 const route = useRoute()
 const path = route.path.replace(/\/$/, '')
+const url = withSiteUrl(path)
 const { data, error } = await useAsyncData(`entry:${path}`, () =>
   queryCollection('entries').path(path).first(),
 )
@@ -13,12 +14,25 @@ const entry = data.value
 if (!entry) throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 
 const kind = entryKinds[entry.kind]
+const published = new Date(entry.date)
+const updated = entry.updated ? new Date(entry.updated) : undefined
+const body = entry.rawbody.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '').trim()
+const markdown = [
+  `# ${entry.title}`,
+  entry.download && `[${entry.download.label}](${entry.download.url})`,
+  body,
+].filter(Boolean).join('\n\n')
 
+useHead({ link: [{ rel: 'canonical', href: url }] })
 useSeoMeta({
   title: entry.title,
   description: entry.description,
   ogType: 'article',
-  articlePublishedTime: new Date(entry.date).toISOString(),
+  ogUrl: url,
+  ogTitle: entry.title,
+  ogDescription: entry.description,
+  articlePublishedTime: published.toISOString(),
+  articleModifiedTime: updated?.toISOString(),
 })
 </script>
 
@@ -52,14 +66,45 @@ useSeoMeta({
       >
         {{ entry.title }}
       </h1>
-      <time
-        :datetime="isoDay(entry.date)"
-        class="text-sm"
-      >{{ dateFormat.format(new Date(entry.date)) }}</time>
+      <div class="flex flex-wrap items-center justify-between gap-4 py-2">
+        <div class="flex flex-col gap-1 text-sm">
+          <span
+            v-if="entry.author"
+            class="font-medium"
+          >By {{ entry.author }}</span>
+          <time :datetime="isoDay(entry.date)">{{ dateFormat.format(published) }}</time>
+          <time
+            v-if="updated"
+            :datetime="updated.toISOString()"
+          >Updated {{ dateFormat.format(updated) }}</time>
+        </div>
+        <ArticleActions
+          :title="entry.title"
+          :url="url"
+          :markdown="markdown"
+        />
+        <Button
+          v-if="entry.download"
+          as-child
+        >
+          <NuxtLink
+            :to="entry.download.url"
+            external
+          >
+            <Download aria-hidden="true" /> {{ entry.download.label }}
+          </NuxtLink>
+        </Button>
+      </div>
+      <img
+        v-if="entry.tile?.backgroundImage"
+        :src="entry.tile.backgroundImage"
+        alt=""
+        class="h-40 w-full rounded-lg object-cover sm:h-60"
+      >
     </header>
     <ContentRenderer
       :value="entry"
-      class="typeset mt-9 w-full min-w-0 max-w-[62ch] text-pretty [--typeset-font-body:var(--font-serif)] [--typeset-size:1.0625rem] md:mt-12 md:[--typeset-size:1.25rem]"
+      class="typeset mx-auto my-9 w-full min-w-0 max-w-[62ch] text-pretty [--typeset-font-body:var(--font-serif)] [--typeset-size:1.0625rem] md:my-12 md:[--typeset-size:1.25rem]"
     />
   </article>
 </template>

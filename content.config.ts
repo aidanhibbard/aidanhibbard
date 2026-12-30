@@ -14,6 +14,13 @@ export default defineContentConfig({
       source: entrySources.map(include => ({ include })),
       schema: z.object({
         date: z.date(),
+        updated: z.date().optional(),
+        rawbody: z.string(),
+        author: z.string().optional(),
+        download: z.object({
+          label: z.string(),
+          url: z.string().url().startsWith('https://'),
+        }).optional(),
         kind: z.enum(['article', 'project', 'creative']),
         // Optional display overrides for the feed tile.
         tile: z.object({
