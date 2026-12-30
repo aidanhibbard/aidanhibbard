@@ -25,6 +25,8 @@ if (page.value.path === '/about') {
   <ContentRenderer
     v-if="page"
     :value="page"
-    class="typeset"
+    :class="page.path === '/about'
+      ? 'overflow-clip pb-16 text-lg leading-relaxed md:pb-[18vw] xl:text-xl xl:leading-9 [&_a]:decoration-muted-foreground hover:[&_a]:decoration-foreground [&_h1]:font-serif [&_h1]:text-6xl'
+      : 'typeset'"
   />
 </template>
