@@ -8,6 +8,7 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/content',
     '@nuxt/image',
+    '@nuxt/scripts',
     'shadcn-nuxt',
     '@nuxtjs/color-mode',
     '@nuxt/eslint',

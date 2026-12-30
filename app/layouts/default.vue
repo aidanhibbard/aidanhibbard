@@ -13,6 +13,16 @@
       >
         <slot />
       </main>
+      <footer class="flex justify-center py-4">
+        <Button
+          variant="link"
+          size="sm"
+          class="text-muted-foreground"
+          data-cc="show-preferencesModal"
+        >
+          Cookie settings
+        </Button>
+      </footer>
     </div>
   </SidebarProvider>
 </template>
