@@ -4,16 +4,19 @@ import { SearchX } from '@lucide/vue'
 // One feed serves the home page and each section.
 definePageMeta({ path: '/:section(articles|projects|creative)?' })
 
+const descriptions: Record<string, string> = {
+  articles: 'Engineering notes by Aidan Hibbard on Nuxt, Next.js, memory leaks and keeping background jobs running through server restarts.',
+  projects: 'Open source software by Aidan Hibbard, including Nuxt Processor, a module for running BullMQ workers separately from a Nuxt app.',
+  creative: 'Download McKenzie Pass for Assetto Corsa and see how Aidan Hibbard recreated a stretch of Oregon’s Old McKenzie Highway.',
+}
+
+const site = useSiteConfig()
 const route = useRoute()
 const section = String(route.params.section ?? '')
 const heading = Object.values(entryKinds).find(kind => kind.plural.toLowerCase() === section)?.plural
 
-useSeoMeta({
-  title: heading ?? 'Aidan Hibbard',
-  description: heading
-    ? `${heading} by Aidan Hibbard.`
-    : 'Articles, projects, and creative work by Aidan Hibbard.',
-})
+usePageSeo(heading ?? 'Articles, projects and creative work', descriptions[section] ?? site.description)
+useSchemaOrg([defineWebPage({ '@type': 'CollectionPage' })])
 
 const grid = useTemplateRef('grid')
 const { data, error, refresh } = await useAsyncData('home-entries', () =>

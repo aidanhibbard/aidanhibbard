@@ -1,6 +1,6 @@
 ---
 title: Building durable chats
-description: "What happens to your users request if the server restarts?"
+description: How I used BullMQ and Redis to keep a workflow running after a disconnect and let users resume a chat after a server restart.
 date: 2026-05-20
 kind: article
 tile:
@@ -137,7 +137,7 @@ new Worker(
 
       const stream = result.toUIMessageStream({
         onFinish: async ({ messages }) => {
-          // Stream ended — still saving artifacts; clients should stay locked
+          // Stream ended. Keep clients locked while saving artifacts.
           await saveChat({ id: chatId, messages, status: 'completing', activeStreamId: null })
           await pusher.trigger(`workflow-${chatId}`, 'status', { status: 'completing' })
         },
@@ -154,7 +154,7 @@ new Worker(
       await pusher.trigger(`workflow-${chatId}`, 'status', { status: 'idle' })
     }
     catch (err) {
-      // Job failed outside the SSE wire — both tabs need this even if resume is dead
+      // Job failed outside SSE. Both tabs need this even if resume fails.
       await saveChat({ id: chatId, messages: chat.messages, status: 'failed', activeStreamId: null })
       await pusher.trigger(`workflow-${chatId}`, 'generation-failed', {
         message: err instanceof Error ? err.message : 'Generation failed',
@@ -211,11 +211,11 @@ export default defineEventHandler(async (event) => {
   const chat = await loadChat(getRouterParam(event, 'id')!)
 
   if (!chat.activeStreamId) {
-    setResponseStatus(event, 204) // nothing in flight — UI should show saved messages only
+    setResponseStatus(event, 204) // Nothing in flight. Show saved messages only.
     return null
   }
 
-  // Called automatically when Chat has resume: true — https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-resume-streams
+  // Called automatically when Chat has resume: true. See https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-resume-streams
   const ctx = createResumableStreamContext({ waitUntil: (p) => event.waitUntil(p) })
   return ctx.resumeExistingStream(chat.activeStreamId)
 })
@@ -241,7 +241,7 @@ const inputLocked = computed(() =>
   workflowStatus.value === 'generating' || workflowStatus.value === 'completing',
 )
 
-// Hydrate from your DB first — resume only attaches to Redis, not your message history
+// Hydrate from your DB first. Resume only attaches to Redis, not your message history.
 const chatClient = new Chat({
   id,
   messages: workflow.value?.messages ?? [],
@@ -254,7 +254,7 @@ const chatClient = new Chat({
   }),
 })
 
-// Lifecycle events both tabs need — https://pusher.com/docs/channels/using_channels/channels/
+// Lifecycle events both tabs need: https://pusher.com/docs/channels/using_channels/channels/
 const pusher = usePusher()
 onMounted(() => {
   const channel = pusher.subscribe(`workflow-${id}`)
@@ -274,7 +274,7 @@ Without that fetch, a refresh mid-generation shows a blank thread until resume c
 
 Generation stays on the worker. The UI only knows chat ID, messages, and whether input is locked. Wire up [AI Elements Vue](https://www.ai-elements-vue.com/examples/chatbot) around the `Chat` instance:
 
-```typescript [WorkflowChat.vue — script]
+```typescript [WorkflowChat.vue (script)]
 import { Conversation, ConversationContent } from '@/components/ai-elements/conversation'
 import { Message, MessageContent, MessageResponse } from '@/components/ai-elements/message'
 import { PromptInput, PromptInputTextarea, PromptInputSubmit, usePromptInputProvider } from '@/components/ai-elements/prompt-input'
@@ -290,7 +290,7 @@ usePromptInputProvider({
 })
 ```
 
-```html [WorkflowChat.vue — template]
+```html [WorkflowChat.vue (template)]
 <Conversation>
   <ConversationContent>
     <Message
@@ -325,7 +325,7 @@ export type WorkflowStatus = 'idle' | 'generating' | 'completing' | 'failed'
 export type StoredChat = {
   id: string
   messages: UIMessage[]
-  status: WorkflowStatus // authoritative — do not infer this from chat.status alone
+  status: WorkflowStatus // Authoritative. Do not infer this from chat.status alone.
   activeStreamId: string | null // set while Redis has a live stream; null when idle
 }
 ```

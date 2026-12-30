@@ -1,6 +1,6 @@
 ---
 title: How I built my portfolio for LLMs
-description: "Markdown pages, Content Signals, link headers, and a lot of deliberate plumbing."
+description: How I serve Markdown alongside HTML in Nuxt and use llms.txt, Content Signals and link headers to help AI agents find my writing.
 date: 2026-05-20
 kind: article
 tile:
@@ -19,12 +19,14 @@ Most of the stack is [Nuxt](https://nuxt.com/) modules. A fair chunk of the beha
 
 These are the pieces that matter for discoverability and machine-readable output:
 
-- [`@nuxtjs/seo`](https://nuxtseo.com/docs/nuxt-seo/getting-started/introduction) — sitemap, robots, canonical URLs, OG helpers, and the rest of the boring SEO baseline
-- [`nuxt-ai-ready`](https://nuxtseo.com/docs/ai-ready/getting-started/introduction) — `llms.txt`, Content Signals in `robots.txt`, IndexNow hooks
-- [`@nuxt/content`](https://content.nuxt.com/) — markdown source of truth under `content/`
-- [`nuxt-schema-org`](https://nuxtseo.com/docs/schema-org/getting-started/introduction) (via the SEO module) — JSON-LD for Person, BlogPosting, AboutPage
-- [`nuxt-og-image`](https://nuxtseo.com/docs/og-image/getting-started/installation) — generated social images from page metadata
-- [`nuxt-security`](https://nuxt-security.vercel.app/) — CSP, SRI, security headers on prerendered output
+- [`@nuxtjs/seo`](https://nuxtseo.com/docs/nuxt-seo/getting-started/introduction): sitemap, robots and canonical URLs
+- [`nuxt-ai-ready`](https://nuxtseo.com/docs/ai-ready/getting-started/introduction): Markdown, `llms.txt`, Content Signals and read-only page tools
+- [`@nuxt/content`](https://content.nuxt.com/): Markdown source files under `content/`
+- [`nuxt-schema-org`](https://nuxtseo.com/docs/schema-org/getting-started/introduction): JSON-LD for Person, BlogPosting and AboutPage
+- [`nuxt-og-image`](https://nuxtseo.com/docs/og-image/getting-started/installation): social images generated from page metadata
+- [`@nuxtjs/mcp-toolkit`](https://nuxt.com/modules/mcp-toolkit): the remote MCP endpoint at `/mcp`
+
+The [WebMCP tools](https://nuxtseo.com/docs/ai-ready/guides/webmcp) let a browser agent call `list_pages`, `search_pages` and `get_page_markdown` when the browser supports `document.modelContext`. They share a SQLite index with the remote MCP server. I prerender the public pages and sitemap together so the index and `llms.txt` cover the same routes.
 
 Humans still get a normal Vue app. The modules mostly handle metadata and static artifacts. The interesting part is how markdown escapes the content layer.
 
@@ -47,8 +49,8 @@ Every supported page has a markdown alternate.
 
 Two ways in:
 
-1. **Explicit `.md` URL** — what you see in "View on GitHub" links and what I put in `llms.txt` notes
-2. **`Accept: text/markdown`** on the HTML path — same body, negotiated response
+1. **Explicit `.md` URL**: the links in `llms.txt`
+2. **`Accept: text/markdown`** on the HTML path: same body, negotiated response
 
 A Nitro handler runs early in the stack and checks whether the request wants markdown. If yes, it resolves the page path, queries `@nuxt/content`'s raw endpoint, and returns `text/markdown` with the right headers. The `/raw/:slug.md` route handles title, description, and link injection automatically.
 
@@ -60,7 +62,7 @@ setHeader(event, 'content-type', 'text/markdown; charset=utf-8')
 return markdown
 ```
 
-Route rules no longer serve `*.md` paths dynamically — `@nuxt/content` handles `/raw/:slug.md` natively.
+Route rules no longer serve `*.md` paths dynamically. `@nuxt/content` handles `/raw/:slug.md` natively.
 
 ## Link headers and agent discovery
 
@@ -134,9 +136,9 @@ Paste your URL, pick **Content Site** if you are not running an API surface, and
 
 For a portfolio like mine, the categories that matter are:
 
-- **Discoverability** — valid `robots.txt`, sitemap, `Link` response headers on HTML pages
-- **Content Accessibility** — whether `Accept: text/markdown` actually returns markdown
-- **Bot Access Control** — AI bot rules in `robots.txt`, Content Signals, Web Bot Auth if you use it
+- **Discoverability**: valid `robots.txt`, sitemap, `Link` response headers on HTML pages
+- **Content Accessibility**: whether `Accept: text/markdown` actually returns Markdown
+- **Bot Access Control**: AI bot rules in `robots.txt`, Content Signals, Web Bot Auth if you use it
 
 It also scans protocol and commerce stuff (MCP Server Card, OAuth discovery, x402, and so on) that I do not need on a static blog. The UI lets you customize which checks run so you are not chasing MCP discovery on a site that will never expose a tool server.
 

@@ -23,17 +23,31 @@ const markdown = [
   body,
 ].filter(Boolean).join('\n\n')
 
-useHead({ link: [{ rel: 'canonical', href: url }] })
+const author = entry.author ?? useSiteConfig().name
+usePageSeo(entry.title, entry.description)
 useSeoMeta({
-  title: entry.title,
-  description: entry.description,
+  author,
   ogType: 'article',
-  ogUrl: url,
-  ogTitle: entry.title,
-  ogDescription: entry.description,
+  articleSection: kind.plural,
   articlePublishedTime: published.toISOString(),
   articleModifiedTime: updated?.toISOString(),
 })
+useSchemaOrg([
+  defineArticle({
+    '@type': entry.kind === 'article' ? 'BlogPosting' : 'Article',
+    'headline': entry.title,
+    'author': { '@type': 'Person', 'name': author },
+    'datePublished': published.toISOString(),
+    'dateModified': (updated ?? published).toISOString(),
+  }),
+  defineBreadcrumb({
+    itemListElement: [
+      { name: 'Home', item: '/' },
+      { name: kind.plural, item: `/${kind.plural.toLowerCase()}` },
+      { name: entry.title, item: path },
+    ],
+  }),
+])
 </script>
 
 <template>

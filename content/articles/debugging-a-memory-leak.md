@@ -1,6 +1,6 @@
 ---
 title: Debugging a memory leak in a Next app
-description: "Finding a needle in a haystack, blindfolded, and the hay is on fire."
+description: How I traced a memory leak in a Next.js app running on Railway to its integration with Inngest.
 date: 2025-11-11
 kind: article
 tile:
@@ -9,7 +9,7 @@ tile:
 
 ## Acknowledgments
 
-Before continuing this piece, I want to give a big shoutout to the folks over at [Railway](https://railway.com)—their recommendations were a huge help.
+Thanks to the folks at [Railway](https://railway.com) for their recommendations.
 
 ## Setup
 
@@ -79,7 +79,7 @@ We had one data-hungry component, and that was our sidebar. It had a searchable 
 
 So with some "chaos engineering" (clicking really fast on our sidebar to navigate) it would eventually bring down the instance.
 
-Okay, shrink the payload and fix any unnecessary re-renders—it resolves the issue, right?
+Shrinking the payload and fixing unnecessary re-renders should resolve the issue, right?
 
 I shipped this fix to prod, and within twenty minutes of the release, production restarted again.
 
@@ -189,19 +189,19 @@ RangeError: Maximum call stack size exceeded
 
 Now that made my eyes light up like a red state on the Fourth of July.
 
-I now knew that it was related to Inngest, and did not require a job to be running—we just had to hit our Inngest entry route. The Inngest dev poller replicated it perfectly; now I just had to find out why...
+I now knew it was related to Inngest. We could reproduce it just by hitting our Inngest entry route, even with no jobs running. The Inngest dev poller replicated it perfectly. Now I had to find out why.
 
 This lined up perfectly with my previously known facts too, since staging does not have any Inngest jobs running unless we manually trigger them. So while production gets a steady volume of Inngest hits, staging wouldn't have run into that.
 
 I began scrolling through my app logs locally looking for anything related to the Inngest entry point; the requests themselves didn't start taking longer over time like I thought they would.
 
-Inngest, when running locally, pings your app *a lot*—like an absurd amount. So all of my app logs would get constantly buried under `/api/inngest 200`; however, after scrolling for an eternity, I found an instance of this message:
+Inngest pings your app so often when running locally that `/api/inngest 200` buried most of my logs. After a lot of scrolling, I found this message:
 
 ```bash [logs]
 (node:34713) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 beforeExit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
 ```
 
-This ended up being the holy grail, *it literally says memory leak detected*. So I rushed to our production logs to query for "memory leak detected" and what would you know—it was buried under the noise the whole time.
+I searched our production logs for "memory leak detected". The same warning had been there the whole time.
 
 ```bash [logs]
 (node:1) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 31 unpipe listeners added to [y]. MaxListeners is 30. Use emitter.setMaxListeners() to increase limit
@@ -254,7 +254,7 @@ Abstractions such as special start commands for enterprise software mean you don
 
 ### Avoid AI at all costs
 
-Many of my co-workers were quick to take my stack traces and give them to Cursor, ChatGPT, Claude—you name it. They all spat back the same thing: "You've got an infinite redirect loop."
+My co-workers gave my stack traces to Cursor, ChatGPT and Claude. They all spat back the same thing: "You've got an infinite redirect loop."
 
 When pressed for more information, Cursor would always give AN answer but not THE answer, and any ask for an instruction set to reproduce the crashing instance was always met with some hallucinated use case.
 
@@ -268,4 +268,4 @@ If you profile an entire app, or ask AI "where do these issues occur in my app,"
 
 I found that the best use of your time in these cases is to tackle real known tech debt. Pick a stack trace, an error, something, and work through it.
 
-Either you'll eventually clean all your app's tech debt, or you'll solve the issue—hopefully both.
+Either you'll eventually clean up your app's tech debt or you'll solve the issue. Hopefully both.
