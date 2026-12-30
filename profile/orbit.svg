@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 112" fill="none">
+  <title>Ringed planet</title>
+  <defs>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 2h4" stroke="#778998" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <g transform="translate(70 56) rotate(-24)" stroke="#778998" stroke-width="1.6">
+    <circle r="33"/>
+    <path d="M-15-29.4a33 33 0 0 1 0 58.8c29-9 29-49.8 0-58.8Z" fill="url(#lines)" stroke="none"/>
+    <path d="M32-9.5A60 11 0 1 1-32-9.5"/>
+  </g>
+  <path d="M30 12q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9M117 71q0 7 6 7-6 0-6 7 0-7-6-7 6 0 6-7" fill="#bc8445"/>
+  <circle cx="100" cy="12" r="1.8" fill="#778998"/>
+  <circle cx="45" cy="97" r="1.8" fill="#778998"/>
+</svg>
