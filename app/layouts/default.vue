@@ -4,6 +4,8 @@
     class="antialiased"
   >
     <div class="flex min-h-svh w-full flex-col">
+      <NavigationHeaderAppHeader />
+
       <main
         id="main-content"
         class="flex-1 outline-none"
